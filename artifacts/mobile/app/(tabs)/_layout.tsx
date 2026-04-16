@@ -1,166 +1,196 @@
 import { Feather } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
-import { isLiquidGlassAvailable } from "expo-glass-effect";
-import { Tabs } from "expo-router";
-import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
-import { useCart } from "@/context/CartContext";
+import { LinearGradient } from "expo-linear-gradient";
+import { Tabs, router } from "expo-router";
 import React from "react";
-import { Platform, StyleSheet, Text, View, useColorScheme } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useCart } from "@/context/CartContext";
 import { useColors } from "@/hooks/useColors";
 
-function CartBadge() {
-  const { totalItems } = useCart();
+const TAB_HEIGHT = 62;
+
+function CustomTabBar({ state, descriptors, navigation }: any) {
   const colors = useColors();
-  if (totalItems === 0) return null;
+  const insets = useSafeAreaInsets();
+  const { totalItems } = useCart();
+
+  const tabs = [
+    { name: "home", label: "Home", icon: "home" },
+    { name: "categories", label: "Categories", icon: "grid" },
+    { name: "studio", label: "Studio", icon: "zap", isCenter: true },
+    { name: "cart", label: "Cart", icon: "shopping-cart" },
+    { name: "profile", label: "Profile", icon: "user" },
+  ];
+
+  const bottomPad = Platform.OS === "ios" ? insets.bottom : Platform.OS === "web" ? 34 : 0;
+
   return (
     <View
-      style={[styles.badge, { backgroundColor: colors.primary }]}
+      style={[
+        tb.container,
+        {
+          backgroundColor: colors.card,
+          paddingBottom: bottomPad,
+          height: TAB_HEIGHT + bottomPad,
+          borderTopColor: colors.border,
+          shadowColor: "#000",
+        },
+      ]}
     >
-      <Text style={styles.badgeText}>
-        {totalItems > 99 ? "99+" : totalItems}
-      </Text>
+      {tabs.map((tab) => {
+        const routeIndex = state.routes.findIndex((r: any) => r.name === tab.name);
+        const isFocused = state.index === routeIndex;
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: "tabPress",
+            target: state.routes[routeIndex]?.key,
+            canPreventDefault: true,
+          });
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(tab.name);
+          }
+        };
+
+        if (tab.isCenter) {
+          return (
+            <Pressable key={tab.name} onPress={onPress} style={tb.centerWrap}>
+              <View style={tb.centerOuter}>
+                <LinearGradient
+                  colors={["#7C3AED", "#A855F7"]}
+                  style={tb.centerBtn}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                >
+                  <Feather name="zap" size={26} color="#FFF" />
+                </LinearGradient>
+              </View>
+              <Text style={[tb.centerLabel, { color: isFocused ? "#7C3AED" : colors.mutedForeground }]}>
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        }
+
+        const isActive = isFocused;
+        const iconColor = isActive ? colors.primary : colors.mutedForeground;
+
+        return (
+          <Pressable key={tab.name} onPress={onPress} style={tb.tab}>
+            {isActive && <View style={[tb.activeBar, { backgroundColor: colors.primary }]} />}
+            <View style={{ position: "relative" }}>
+              <Feather name={tab.icon as any} size={22} color={iconColor} />
+              {tab.name === "cart" && totalItems > 0 && (
+                <View style={[tb.badge, { backgroundColor: colors.primary }]}>
+                  <Text style={tb.badgeText}>{totalItems > 9 ? "9+" : totalItems}</Text>
+                </View>
+              )}
+            </View>
+            <Text style={[tb.label, { color: iconColor, fontWeight: isActive ? "700" : "500" }]}>
+              {tab.label}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
 
-function NativeTabLayout() {
-  return (
-    <NativeTabs>
-      <NativeTabs.Trigger name="home">
-        <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>Home</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="explore">
-        <Icon sf={{ default: "magnifyingglass", selected: "magnifyingglass" }} />
-        <Label>Explore</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="cart">
-        <Icon sf={{ default: "cart", selected: "cart.fill" }} />
-        <Label>Cart</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="wishlist">
-        <Icon sf={{ default: "heart", selected: "heart.fill" }} />
-        <Label>Wishlist</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile">
-        <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>Profile</Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
-  );
-}
-
-function ClassicTabLayout() {
-  const colors = useColors();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
-  const isIOS = Platform.OS === "ios";
-  const isWeb = Platform.OS === "web";
-
-  return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.mutedForeground,
-        headerShown: false,
-        tabBarStyle: {
-          position: "absolute",
-          backgroundColor: isIOS ? "transparent" : colors.card,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          elevation: 0,
-          height: isWeb ? 84 : 60,
-        },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: "600",
-          marginBottom: 4,
-        },
-        tabBarBackground: () =>
-          isIOS ? (
-            <BlurView
-              intensity={100}
-              tint={isDark ? "dark" : "light"}
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null,
-      }}
-    >
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color }) => (
-            <Feather name="home" size={22} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: "Explore",
-          tabBarIcon: ({ color }) => (
-            <Feather name="search" size={22} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="cart"
-        options={{
-          title: "Cart",
-          tabBarIcon: ({ color }) => (
-            <View>
-              <Feather name="shopping-cart" size={22} color={color} />
-              <CartBadge />
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="wishlist"
-        options={{
-          title: "Wishlist",
-          tabBarIcon: ({ color }) => (
-            <Feather name="heart" size={22} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profile",
-          tabBarIcon: ({ color }) => (
-            <Feather name="user" size={22} color={color} />
-          ),
-        }}
-      />
-    </Tabs>
-  );
-}
-
-export default function TabLayout() {
-  if (isLiquidGlassAvailable()) {
-    return <NativeTabLayout />;
-  }
-  return <ClassicTabLayout />;
-}
-
-const styles = StyleSheet.create({
+const tb = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    borderTopWidth: StyleSheet.hairlineWidth,
+    shadowOffset: { width: 0, height: -3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 12,
+    paddingTop: 6,
+  },
+  tab: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "flex-start",
+    paddingTop: 2,
+    gap: 3,
+    position: "relative",
+  },
+  activeBar: {
+    position: "absolute",
+    top: -8,
+    width: 28,
+    height: 3,
+    borderRadius: 2,
+    alignSelf: "center",
+  },
+  label: {
+    fontSize: 10,
+    letterSpacing: 0.1,
+  },
   badge: {
     position: "absolute",
-    top: -6,
-    right: -10,
-    minWidth: 16,
-    height: 16,
+    top: -5,
+    right: -9,
+    minWidth: 15,
+    height: 15,
     borderRadius: 8,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 3,
   },
-  badgeText: {
-    color: "#FFF",
-    fontSize: 9,
-    fontWeight: "700",
+  badgeText: { color: "#FFF", fontSize: 8, fontWeight: "800" },
+  centerWrap: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "flex-start",
+    paddingTop: 2,
+    gap: 3,
+  },
+  centerOuter: {
+    marginTop: -24,
+    borderRadius: 26,
+    backgroundColor: "#FFF",
+    padding: 3,
+    shadowColor: "#7C3AED",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  centerBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  centerLabel: {
+    fontSize: 10,
+    letterSpacing: 0.1,
   },
 });
+
+export default function TabLayout() {
+  return (
+    <Tabs
+      tabBar={(props) => <CustomTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
+    >
+      <Tabs.Screen name="home" />
+      <Tabs.Screen name="categories" />
+      <Tabs.Screen name="studio" />
+      <Tabs.Screen name="cart" />
+      <Tabs.Screen name="profile" />
+      {/* Hide old tabs */}
+      <Tabs.Screen name="explore" options={{ href: null }} />
+      <Tabs.Screen name="wishlist" options={{ href: null }} />
+    </Tabs>
+  );
+}
