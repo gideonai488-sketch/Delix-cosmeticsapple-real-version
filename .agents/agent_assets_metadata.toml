@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "GBErxhx43B-20tRT6nDl-"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "shop app icon"
+
+[[generated]]
+id = "mBn_VAzO1XHucluLmJdpX"
+uri = "file://artifacts/mobile/assets/images/hero_fashion.png"
+type = "image"
+title = "fashion hero banner"
+
+[[generated]]
+id = "jL27uBeHFxgaYgWIAcYFD"
+uri = "file://artifacts/mobile/assets/images/hero_sneakers.png"
+type = "image"
+title = "sneakers hero banner"
+
+[[generated]]
+id = "9KeO-vaeGD3NX0cbrsQ4M"
+uri = "file://artifacts/mobile/assets/images/hero_electronics.png"
+type = "image"
+title = "electronics hero banner"
