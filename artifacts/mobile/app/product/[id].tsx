@@ -329,7 +329,7 @@ export default function ProductDetailScreen() {
             ]}
           >
             <LinearGradient
-              colors={inCart ? ["#10B981", "#34D399"] : ["#FF3A5C", "#FF6B6B"]}
+              colors={inCart ? ["#10B981", "#34D399"] : ["#E05FA5", "#FF8DC7"]}
               style={styles.addGrad}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   addBtn: {
     borderRadius: 16,
     overflow: "hidden",
-    shadowColor: "#FF3A5C",
+    shadowColor: "#E05FA5",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 10,

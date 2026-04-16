@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     right: 20,
   },
   bannerBadge: {
-    backgroundColor: "#FF3A5C",
+    backgroundColor: "#E05FA5",
     alignSelf: "flex-start",
     paddingHorizontal: 10,
     paddingVertical: 4,

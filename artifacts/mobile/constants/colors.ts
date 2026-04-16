@@ -1,7 +1,7 @@
 const colors = {
   light: {
     text: "#0a0a0a",
-    tint: "#FF3A5C",
+    tint: "#E05FA5",
 
     background: "#FAFAFA",
     foreground: "#0a0a0a",
@@ -9,23 +9,23 @@ const colors = {
     card: "#FFFFFF",
     cardForeground: "#0a0a0a",
 
-    primary: "#FF3A5C",
+    primary: "#E05FA5",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#F0F0F5",
+    secondary: "#FDF2F8",
     secondaryForeground: "#1a1a1a",
 
-    muted: "#F0F0F5",
-    mutedForeground: "#8A8A9A",
+    muted: "#F5F0F3",
+    mutedForeground: "#8A7A85",
 
-    accent: "#FF3A5C",
+    accent: "#E05FA5",
     accentForeground: "#FFFFFF",
 
     destructive: "#ef4444",
     destructiveForeground: "#ffffff",
 
-    border: "#EBEBEB",
-    input: "#EBEBEB",
+    border: "#EDE0E9",
+    input: "#EDE0E9",
 
     success: "#22C55E",
     successForeground: "#FFFFFF",
@@ -36,40 +36,40 @@ const colors = {
 
   dark: {
     text: "#F5F5F5",
-    tint: "#FF3A5C",
+    tint: "#E05FA5",
 
-    background: "#0A0A0F",
+    background: "#0A070D",
     foreground: "#F5F5F5",
 
-    card: "#1A1A24",
+    card: "#1A0F1E",
     cardForeground: "#F5F5F5",
 
-    primary: "#FF3A5C",
+    primary: "#E05FA5",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#1E1E2E",
-    secondaryForeground: "#D0D0D5",
+    secondary: "#1E1228",
+    secondaryForeground: "#D0C5D5",
 
-    muted: "#1E1E2E",
-    mutedForeground: "#6A6A7A",
+    muted: "#1E1228",
+    mutedForeground: "#7A6A7A",
 
-    accent: "#FF3A5C",
+    accent: "#E05FA5",
     accentForeground: "#FFFFFF",
 
     destructive: "#ef4444",
     destructiveForeground: "#ffffff",
 
-    border: "#2A2A3A",
-    input: "#2A2A3A",
+    border: "#2E1A38",
+    input: "#2E1A38",
 
     success: "#22C55E",
     successForeground: "#FFFFFF",
 
-    surface: "#1A1A24",
+    surface: "#1A0F1E",
     overlay: "rgba(0,0,0,0.7)",
   },
 
-  radius: 12,
+  radius: 14,
 };
 
 export default colors;

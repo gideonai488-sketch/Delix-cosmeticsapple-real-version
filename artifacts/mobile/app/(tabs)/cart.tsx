@@ -259,7 +259,7 @@ export default function CartScreen() {
               ]}
             >
               <LinearGradient
-                colors={["#FF3A5C", "#FF6B6B"]}
+                colors={["#E05FA5", "#FF8DC7"]}
                 style={styles.checkoutGrad}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   checkoutBtn: {
     borderRadius: 16,
     overflow: "hidden",
-    shadowColor: "#FF3A5C",
+    shadowColor: "#E05FA5",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 12,

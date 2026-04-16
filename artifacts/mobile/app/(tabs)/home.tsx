@@ -15,19 +15,18 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CategoryPill } from "@/components/CategoryPill";
-import { HeroBanner } from "@/components/HeroBanner";
 import { ProductCard } from "@/components/ProductCard";
 import { SectionHeader } from "@/components/SectionHeader";
-import { useAuth } from "@/context/AuthContext";
+import { TrendingHero } from "@/components/TrendingHero";
 import { useCart } from "@/context/CartContext";
 import {
   CATEGORIES,
-  HERO_BANNERS,
   PRODUCTS,
   getBestSellers,
   getFeaturedProducts,
   getNewArrivals,
   getProductsByCategory,
+  getTrendingProducts,
 } from "@/data/products";
 import { useColors } from "@/hooks/useColors";
 
@@ -36,74 +35,33 @@ const { width } = Dimensions.get("window");
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { user } = useAuth();
   const { totalItems } = useCart();
   const [activeCategory, setActiveCategory] = useState("all");
 
+  const trending = getTrendingProducts(5);
   const featured = getFeaturedProducts();
   const newArrivals = getNewArrivals();
   const bestSellers = getBestSellers();
   const filtered = getProductsByCategory(activeCategory);
-
-  const topPad =
-    Platform.OS === "web" ? insets.top + 67 : insets.top > 0 ? insets.top : 16;
   const bottomPad = Platform.OS === "web" ? 84 + 34 : 80;
-
-  const firstName = user?.name?.split(" ")[0] || "Shopper";
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      {/* Sticky Header */}
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: topPad,
-            backgroundColor: colors.background,
-            borderBottomColor: colors.border,
-          },
-        ]}
-      >
-        <View style={styles.headerLeft}>
-          <Text style={[styles.greeting, { color: colors.mutedForeground }]}>
-            Good morning,
-          </Text>
-          <Text style={[styles.headerName, { color: colors.foreground }]}>
-            {firstName}
-          </Text>
-        </View>
-        <View style={styles.headerRight}>
-          <Pressable
-            onPress={() => router.push("/cart")}
-            style={[styles.iconBtn, { backgroundColor: colors.secondary }]}
-          >
-            <Feather name="shopping-cart" size={20} color={colors.foreground} />
-            {totalItems > 0 && (
-              <View
-                style={[styles.badge, { backgroundColor: colors.primary }]}
-              >
-                <Text style={styles.badgeText}>{totalItems}</Text>
-              </View>
-            )}
-          </Pressable>
-          <Pressable
-            style={[styles.iconBtn, { backgroundColor: colors.secondary }]}
-          >
-            <Feather name="bell" size={20} color={colors.foreground} />
-          </Pressable>
-        </View>
-      </View>
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: bottomPad }}
+        bounces={true}
       >
-        {/* Hero Banner */}
-        <HeroBanner banners={HERO_BANNERS} />
+        {/* Hero — full bleed, no header above it */}
+        <TrendingHero products={trending} cartCount={totalItems} />
 
-        {/* Categories */}
-        <View style={styles.categoriesSection}>
-          <SectionHeader title="Categories" />
+        {/* Categories row */}
+        <View style={[styles.categoriesSection, { backgroundColor: colors.background }]}>
+          <View style={styles.sectionTitleRow}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
+              Categories
+            </Text>
+          </View>
           <FlatList
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -116,24 +74,6 @@ export default function HomeScreen() {
                 isActive={activeCategory === item.id}
                 onPress={() => setActiveCategory(item.id)}
               />
-            )}
-          />
-        </View>
-
-        {/* Featured Products */}
-        <View style={styles.section}>
-          <SectionHeader
-            title="Featured"
-            onSeeAll={() => router.push("/(tabs)/explore")}
-          />
-          <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            data={featured}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.hList}
-            renderItem={({ item }) => (
-              <ProductCard product={item} style={{ width: 175, marginRight: 12 }} />
             )}
           />
         </View>
@@ -159,18 +99,18 @@ export default function HomeScreen() {
         {/* Promo Banner */}
         <Pressable style={styles.promoBannerWrap}>
           <LinearGradient
-            colors={["#7C3AED", "#A78BFA"]}
+            colors={["#6D1D7E", "#C94FC7"]}
             style={styles.promoBanner}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
           >
             <View>
-              <Text style={styles.promoTag}>EXCLUSIVE OFFER</Text>
-              <Text style={styles.promoTitle}>Flash Sale</Text>
-              <Text style={styles.promoSub}>Up to 70% off today only</Text>
+              <Text style={styles.promoTag}>LIMITED OFFER</Text>
+              <Text style={styles.promoTitle}>Beauty Edit</Text>
+              <Text style={styles.promoSub}>Up to 40% off skincare</Text>
             </View>
             <View style={styles.promoCircle}>
-              <Text style={styles.promoPercent}>70%</Text>
+              <Text style={styles.promoPercent}>40%</Text>
               <Text style={styles.promoOff}>OFF</Text>
             </View>
           </LinearGradient>
@@ -194,9 +134,60 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* All Products by category */}
+        {/* Featured */}
         <View style={styles.section}>
-          <SectionHeader title={activeCategory === "all" ? "All Products" : CATEGORIES.find(c => c.id === activeCategory)?.name || "Products"} />
+          <SectionHeader
+            title="Editor's Picks"
+            onSeeAll={() => router.push("/(tabs)/explore")}
+          />
+          <FlatList
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={featured}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.hList}
+            renderItem={({ item }) => (
+              <ProductCard product={item} style={{ width: 175, marginRight: 12 }} />
+            )}
+          />
+        </View>
+
+        {/* Second promo banner */}
+        <Pressable style={styles.promoBannerWrap}>
+          <LinearGradient
+            colors={["#1A0A2E", "#4A1560"]}
+            style={styles.promoWide}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+          >
+            <View style={styles.promoWideLeft}>
+              <Text style={styles.promoTag}>CLEAN BEAUTY</Text>
+              <Text style={[styles.promoTitle, { fontSize: 20 }]}>
+                Cruelty-Free{"\n"}Always
+              </Text>
+              <Pressable
+                onPress={() => router.push("/(tabs)/explore")}
+                style={styles.promoLearnBtn}
+              >
+                <Text style={styles.promoLearnText}>Explore</Text>
+                <Feather name="arrow-right" size={12} color="#FFF" />
+              </Pressable>
+            </View>
+            <View style={styles.promoIconWrap}>
+              <Feather name="heart" size={48} color="rgba(255,255,255,0.15)" />
+            </View>
+          </LinearGradient>
+        </Pressable>
+
+        {/* Filtered Products Grid */}
+        <View style={styles.section}>
+          <SectionHeader
+            title={
+              activeCategory === "all"
+                ? "All Products"
+                : CATEGORIES.find((c) => c.id === activeCategory)?.name || "Products"
+            }
+          />
           <View style={styles.grid}>
             {filtered.map((p) => (
               <ProductCard key={p.id} product={p} />
@@ -210,55 +201,25 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingBottom: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerLeft: { gap: 1 },
-  greeting: { fontSize: 12, fontWeight: "500" },
-  headerName: { fontSize: 20, fontWeight: "800", letterSpacing: -0.3 },
-  headerRight: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-    position: "relative",
-  },
-  badge: {
-    position: "absolute",
-    top: -4,
-    right: -4,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 3,
-  },
-  badgeText: {
-    color: "#FFF",
-    fontSize: 9,
-    fontWeight: "700",
-  },
   categoriesSection: {
-    marginTop: 20,
-    marginBottom: 8,
+    paddingTop: 20,
+    paddingBottom: 4,
+  },
+  sectionTitleRow: {
+    paddingHorizontal: 20,
+    marginBottom: 14,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    letterSpacing: -0.3,
   },
   categoriesList: {
     paddingHorizontal: 20,
     gap: 12,
   },
   section: {
-    marginTop: 24,
+    marginTop: 28,
   },
   hList: {
     paddingHorizontal: 20,
@@ -272,10 +233,10 @@ const styles = StyleSheet.create({
   },
   promoBannerWrap: {
     marginHorizontal: 20,
-    marginTop: 24,
+    marginTop: 28,
     borderRadius: 20,
     overflow: "hidden",
-    shadowColor: "#7C3AED",
+    shadowColor: "#6D1D7E",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 12,
@@ -285,42 +246,73 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 20,
+    padding: 22,
+  },
+  promoWide: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: 22,
+    minHeight: 110,
+  },
+  promoWideLeft: {
+    flex: 1,
+    gap: 6,
+  },
+  promoIconWrap: {
+    marginLeft: 16,
+  },
+  promoLearnBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 4,
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(255,255,255,0.15)",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  promoLearnText: {
+    color: "#FFF",
+    fontSize: 12,
+    fontWeight: "600",
   },
   promoTag: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 1.5,
-    marginBottom: 4,
+    color: "rgba(255,255,255,0.65)",
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 2,
+    marginBottom: 2,
   },
   promoTitle: {
     color: "#FFF",
     fontSize: 24,
     fontWeight: "800",
-    marginBottom: 2,
+    lineHeight: 28,
   },
   promoSub: {
     color: "rgba(255,255,255,0.8)",
     fontSize: 13,
+    marginTop: 2,
   },
   promoCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "rgba(255,255,255,0.2)",
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: "rgba(255,255,255,0.18)",
     justifyContent: "center",
     alignItems: "center",
   },
   promoPercent: {
     color: "#FFF",
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: "900",
-    lineHeight: 26,
+    lineHeight: 24,
   },
   promoOff: {
-    color: "rgba(255,255,255,0.8)",
-    fontSize: 12,
+    color: "rgba(255,255,255,0.75)",
+    fontSize: 11,
     fontWeight: "700",
   },
 });

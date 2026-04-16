@@ -253,7 +253,7 @@ export default function CheckoutScreen() {
               ]}
             >
               <LinearGradient
-                colors={["#FF3A5C33", "#A78BFA33"]}
+                colors={["#E05FA533", "#A78BFA33"]}
                 style={StyleSheet.absoluteFill}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -467,7 +467,7 @@ export default function CheckoutScreen() {
             colors={
               step === "review"
                 ? ["#10B981", "#34D399"]
-                : ["#FF3A5C", "#FF6B6B"]
+                : ["#E05FA5", "#FF8DC7"]
             }
             style={styles.nextGrad}
             start={{ x: 0, y: 0 }}
@@ -608,7 +608,7 @@ const styles = StyleSheet.create({
   nextBtn: {
     borderRadius: 16,
     overflow: "hidden",
-    shadowColor: "#FF3A5C",
+    shadowColor: "#E05FA5",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 10,

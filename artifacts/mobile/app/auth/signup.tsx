@@ -72,7 +72,7 @@ export default function SignupScreen() {
 
         <View style={styles.header}>
           <LinearGradient
-            colors={["#FF3A5C", "#FF6B6B"]}
+            colors={["#E05FA5", "#FF8DC7"]}
             style={styles.logoBox}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -193,7 +193,7 @@ export default function SignupScreen() {
             ]}
           >
             <LinearGradient
-              colors={["#FF3A5C", "#FF6B6B"]}
+              colors={["#E05FA5", "#FF8DC7"]}
               style={styles.signupGrad}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     borderRadius: 16,
     overflow: "hidden",
-    shadowColor: "#FF3A5C",
+    shadowColor: "#E05FA5",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 12,
